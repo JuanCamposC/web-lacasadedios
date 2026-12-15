@@ -74,6 +74,8 @@ const whatsapp = `https://wa.me/?text=${encodeURIComponent(mensaje)}`;
    * Va por delegación en el documento: en /eventos hay un botón por evento y
    * no tiene sentido colgar un escuchador de cada uno.
    */
+  import { textoParaCompartir } from '../lib/compartir';
+
   let listo = false;
 
   function initCompartir() {
@@ -103,7 +105,9 @@ const whatsapp = `https://wa.me/?text=${encodeURIComponent(mensaje)}`;
 
       if (navigator.share) {
         try {
-          await navigator.share({ title: titulo, text: texto, url });
+          // El enlace va SOLO en `url`. Dentro del texto también, las
+          // aplicaciones lo pegaban dos veces: ver src/lib/compartir.ts.
+          await navigator.share({ title: titulo, text: textoParaCompartir(texto, url), url });
         } catch {
           // Cancelar la hoja del sistema también llega aquí: no se hace nada
           // más, porque copiar el enlace sin que lo pidan sería una sorpresa.
