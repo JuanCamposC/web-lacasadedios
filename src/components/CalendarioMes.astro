@@ -159,7 +159,6 @@ function queCambia(i: ItemCambio): string {
   return partes.length ? `Cambia: ${partes.join(', ')}` : 'Cambia';
 }
 
-/** Las clases del bloque, según qué es. */
 /**
  * Las clases del bloque, según qué es.
  *
@@ -176,6 +175,24 @@ function claseBloque(i: Item): string {
   return `${base} rounded-r border-l-4 hover:bg-base-300/70 ${
     i.reunion.estado === 'suspendida' ? 'bg-error/5' : 'bg-warning/15'
   }`;
+}
+
+/** «Limache», «San Miguel y Coya»: de dónde es el cambio, en palabras. */
+const dondeEs = (i: ItemCambio) => {
+  const n = i.templos.map((t) => t.short);
+  return n.length > 1 ? `${n.slice(0, -1).join(', ')} y ${n.at(-1)}` : (n[0] ?? '');
+};
+
+/**
+ * El lugar, solo si dice algo que el templo no dijo ya. Con el lugar
+ * «Templo San Miguel» la línea salía «San Miguel · Templo San Miguel».
+ */
+function lugarAparte(i: ItemEvento): string | null {
+  const lugar = i.evento.lugar?.trim();
+  if (!lugar || !i.templo) return lugar || null;
+  const t = i.templo.short.toLowerCase();
+  const l = lugar.toLowerCase();
+  return l === t || l === `templo ${t}` ? null : lugar;
 }
 
 /** La franja del cambio: el color del primer templo afectado. */
@@ -282,7 +299,7 @@ const siguiente = mesSiguiente(mes);
                   data-abrir={i.clave}
                   class={`${claseBloque(i)} px-1 py-1 sm:px-1.5`}
                   style={franja(i)}
-                  aria-label={`${i.reunion.nombre}, ${queCambia(i)}`}
+                  aria-label={`${dondeEs(i)}: ${i.reunion.nombre}, ${queCambia(i)}`}
                 >
                   <span class="flex items-center justify-center gap-1 sm:justify-start">
                     <span
@@ -301,6 +318,12 @@ const siguiente = mesSiguiente(mes);
                     >
                       {i.reunion.estado === 'suspendida' ? 'Suspendida' : 'Cambio'}
                     </span>
+                  </span>
+                  {/* El templo primero y en negrita: antes el bloque decía
+                      solo «Reunión General» y de qué templo era había que
+                      adivinarlo por el color de la franja. */}
+                  <span class="hidden truncate text-xs font-semibold text-base-content sm:block">
+                    {dondeEs(i)}
                   </span>
                   <span class="hidden truncate text-xs text-base-content/75 sm:block">
                     {i.reunion.nombre}
@@ -397,7 +420,7 @@ const siguiente = mesSiguiente(mes);
                         <span class="font-semibold group-hover:underline">{i.evento.titulo}</span>
                         <span class="block text-xs text-base-content/70">
                           {i.templo ? i.templo.short : 'Toda la iglesia'}
-                          {i.evento.lugar && ` · ${i.evento.lugar}`}
+                          {lugarAparte(i) && ` · ${lugarAparte(i)}`}
                         </span>
                       </>
                     ) : (
@@ -409,9 +432,9 @@ const siguiente = mesSiguiente(mes);
                         </span>
                         <span class="font-semibold group-hover:underline">{i.reunion.nombre}</span>
                         <span
-                          class={`block text-xs font-medium ${i.reunion.estado === 'suspendida' ? 'text-error' : 'text-warning-content'}`}
+                          class={`block text-xs font-medium ${i.reunion.estado === 'suspendida' ? 'text-error' : 'text-base-content/80'}`}
                         >
-                          {queCambia(i)} · {i.templos.map((t) => t.short).join(', ')}
+                          {dondeEs(i)} · {queCambia(i)}
                         </span>
                       </>
                     )}

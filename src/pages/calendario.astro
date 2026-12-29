@@ -87,7 +87,8 @@ const titulo = templo ? `Calendario de ${templo.short}` : 'Calendario';
     eyebrow="Agenda"
     title={titulo}
     subtitle={`Lo que hay en ${enPalabras(mes)}: actividades especiales y cambios de horario.`}
-    height="min-h-[40vh]"
+    height="min-h-0 sm:min-h-[40vh]"
+    compacto
   />
 
   <RutaJsonLd
@@ -98,12 +99,14 @@ const titulo = templo ? `Calendario de ${templo.short}` : 'Calendario';
     ]}
   />
 
-  <section class="section bg-base-100">
+  <section class="section bg-base-100 pt-6 sm:pt-16">
     <div class="wrap">
       {/* Enlaces y no botones: el filtro está en la dirección, así que cada
-          chip es una página que se puede abrir aparte o compartir. */}
-      <nav class="mb-6 overflow-x-auto" aria-label="Ver el calendario de un templo">
-        <div class="flex w-max items-center gap-2 md:w-full md:flex-wrap">
+          chip es una página que se puede abrir aparte o compartir. Se reparten
+          en líneas también en el teléfono: deslizándose, «Limache» y «Coya»
+          quedaban cortados y no se notaba que había más. */}
+      <nav class="mb-6" aria-label="Ver el calendario de un templo">
+        <div class="flex flex-wrap items-center gap-2">
           <a
             href={enlaceTemplo(null)}
             class="filtro-chip"

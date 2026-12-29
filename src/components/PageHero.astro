@@ -23,6 +23,15 @@ interface Props {
    * lados: ahí este valor no hace nada.
    */
   posicion?: string;
+  /**
+   * Cabecera baja en el teléfono, para páginas que son una herramienta.
+   *
+   * En /calendario la foto con título y bajada ocupaba más de media pantalla
+   * del teléfono y el mes empezaba abajo del todo. Con esto la bajada se
+   * esconde en pantallas chicas y el relleno de arriba se achica. Desde `sm`
+   * la cabecera es la de siempre.
+   */
+  compacto?: boolean;
 }
 const {
   image,
@@ -32,6 +41,7 @@ const {
   subtitle,
   height = 'min-h-[58vh]',
   posicion,
+  compacto = false,
 } = Astro.props;
 ---
 
@@ -65,7 +75,9 @@ const {
     <div class="rule absolute inset-x-0 bottom-0" aria-hidden="true"></div>
   </div>
 
-  <div class="relative z-10 mx-auto w-full max-w-4xl px-4 pt-16 text-center">
+  <div
+    class={`relative z-10 mx-auto w-full max-w-4xl px-4 text-center ${compacto ? 'pb-6 pt-20 sm:pb-0 sm:pt-16' : 'pt-16'}`}
+  >
     {eyebrow && (
       <span data-reveal class="eyebrow mb-4 text-accent">
         {eyebrow}
@@ -75,7 +87,11 @@ const {
       {title}
     </h1>
     {subtitle && (
-      <p data-reveal data-reveal-delay="120" class="mx-auto mt-5 max-w-2xl text-lg text-white/80">
+      <p
+        data-reveal
+        data-reveal-delay="120"
+        class={`mx-auto mt-5 max-w-2xl text-lg text-white/80 ${compacto ? 'hidden sm:block' : ''}`}
+      >
         {subtitle}
       </p>
     )}
